@@ -554,3 +554,63 @@ describe("Expired orders return the stock", () => {
     expect(await stock()).toBe(10);
   });
 });
+
+describe("Saving the order fails → the stock comes back (no transaction)", () => {
+  const crypto = require("crypto");
+  const Cart = require("../../src/models/Cart");
+  const stockOf = async (id) => (await Item.findById(id)).itemQuantity;
+
+  let errorSpy;
+  beforeEach(() => {
+    // the error handler prints the error; keep the test output clean
+    errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const cartWith = async (itemId, quantity) => {
+    const guestId = crypto.randomUUID();
+    await Cart.create({ guestId, items: [{ itemId, quantity }] });
+    return guestId;
+  };
+  const checkout = (guestId) =>
+    request(app)
+      .post(`/api/carts/${guestId}/checkout`)
+      .send({ purchaseDetails: createTestOrder().purchaseDetails });
+
+  it("direct purchase: 500, and the stock is back to 10", async () => {
+    const { testItem } = await addTestItem(); // itemQuantity: 10
+    jest.spyOn(Order, "create").mockRejectedValueOnce(new Error("db down"));
+
+    const res = await request(app).post(URL).send(createTestOrder(testItem._id));
+
+    expect(res.status).toBe(500);
+    expect(res.body.success).toBe(false);
+    expect(await stockOf(testItem._id)).toBe(10);
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it("cart purchase: 500, the stock is back to 10, and the cart is kept", async () => {
+    const { testItem } = await addTestItem();
+    const guestId = await cartWith(testItem._id, 3);
+    jest.spyOn(Order, "create").mockRejectedValueOnce(new Error("db down"));
+
+    const res = await checkout(guestId);
+
+    expect(res.status).toBe(500);
+    expect(await stockOf(testItem._id)).toBe(10);
+    const cart = await Cart.findOne({ guestId }).lean();
+    expect(cart.items).toHaveLength(1);
+  });
+
+  it("cart purchase works: 201, the stock goes 10 → 7, and the cart is empty", async () => {
+    const { testItem } = await addTestItem();
+    const guestId = await cartWith(testItem._id, 3);
+
+    const res = await checkout(guestId);
+
+    expect(res.status).toBe(201);
+    expect(await stockOf(testItem._id)).toBe(7);
+    const cart = await Cart.findOne({ guestId }).lean();
+    expect(cart.items).toHaveLength(0);
+  });
+});

@@ -80,14 +80,21 @@ exports.directPurchase = async (req, res, next) => {
       },
     ];
     const confirmation = createConfirmation();
-    const newOrder = await Order.create({
-      customerName: fullName,
-      phoneNumber: `${countryCode}${phoneNumber}`,
-      region: region,
-      items: orderItems,
-      totalPrice: totalPrice,
-      confirmation: confirmation,
-    });
+    let newOrder;
+    try {
+      newOrder = await Order.create({
+        customerName: fullName,
+        phoneNumber: `${countryCode}${phoneNumber}`,
+        region: region,
+        items: orderItems,
+        totalPrice: totalPrice,
+        confirmation: confirmation,
+      });
+    } catch (error) {
+      // No transaction (a local MongoDB has none): give the stock back by hand
+      await returnStock(orderItems);
+      return next(error);
+    }
 
     return res.status(201).json({
       success: true,
@@ -158,32 +165,25 @@ exports.cartPurchase = async (req, res, next) => {
 
     order.totalPrice = totalAmount;
 
-    const stockUpdates = [];
-
-    for (const item of cart.items) {
-      const updatedItem = await Item.findOneAndUpdate(
-        { _id: item.itemId._id, itemQuantity: { $gte: item.quantity } },
-        { $inc: { itemQuantity: -item.quantity } },
-        { returnDocument: "after" },
-      );
-
-      if (!updatedItem) {
-        for (const rollbackItem of stockUpdates) {
-          await Item.findByIdAndUpdate(rollbackItem.itemId, {
-            $inc: { itemQuantity: rollbackItem.quantity },
-          });
-        }
-
-        return res.status(400).json({
-          success: false,
-          message: `عذراً، الكمية المتوفرة من "${item.itemId.itemName}" لم تعد كافية!`,
-        });
-      }
-
-      stockUpdates.push({ itemId: item.itemId._id, quantity: item.quantity });
+    // All or nothing: if one item ran out meanwhile, nothing is taken
+    const stockTaken = await takeStock(order.items);
+    if (!stockTaken) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "عذراً، الكمية المتوفرة من بعض المنتجات في سلتك لم تعد كافية، يرجى تحديث السلة!",
+      });
     }
+
     order.confirmation = createConfirmation();
-    const orderCreated = await Order.create(order);
+    let orderCreated;
+    try {
+      orderCreated = await Order.create(order);
+    } catch (error) {
+      // No transaction (a local MongoDB has none): give the stock back by hand
+      await returnStock(order.items);
+      return next(error);
+    }
     await Cart.findOneAndUpdate({ guestId }, { $set: { items: [] } });
 
     res.status(201).json({
@@ -444,7 +444,10 @@ exports.cancelOrder = async (req, res, next) => {
     );
 
     if (!order) {
-      const exists = await Order.exists({ "confirmation.code": code, phoneNumber });
+      const exists = await Order.exists({
+        "confirmation.code": code,
+        phoneNumber,
+      });
       if (!exists) {
         return res.status(404).json({
           success: false,

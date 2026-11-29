@@ -93,7 +93,10 @@ with a condition that checks the available quantity.
 
 This stops selling more than the stock when many purchases happen at the same time. An integration test covers this by sending two requests at the same time.
 
-There is also an automatic **rollback** if any part of a multi-product purchase fails.
+There is also an automatic **rollback**, without a MongoDB transaction (a local standalone MongoDB has no transactions, they need a replica set):
+
+- Cart purchase: `takeStock()` takes the stock of all products, or none. If one product ran out, the stock already taken comes back.
+- Saving the order fails (direct or cart purchase): `returnStock()` gives the stock back, then the error goes to the error handler. In a cart purchase, the cart is kept.
 
 ### 🔐 Password Hashing
 
