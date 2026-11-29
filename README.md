@@ -2,6 +2,10 @@
 
 **English** | [العربية](README.ar.md)
 
+🔗 **Live demo:** [ecommerce-frontend-chi-flax.vercel.app](https://ecommerce-frontend-chi-flax.vercel.app) · **API:** [ecommerce-api-dfun.onrender.com/health](https://ecommerce-api-dfun.onrender.com/health)
+
+> Free hosting: the first visit can take about 1 minute while the server wakes up.
+
 A backend for an online store, built with **Express.js** and **MongoDB**. It supports:
 
 - Product management, with many images per product.

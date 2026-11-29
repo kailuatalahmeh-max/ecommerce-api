@@ -2,6 +2,10 @@
 
 [English](README.md) | **العربية**
 
+🔗 **تجربة مباشرة:** [ecommerce-frontend-chi-flax.vercel.app](https://ecommerce-frontend-chi-flax.vercel.app) · **الـ API:** [ecommerce-api-dfun.onrender.com/health](https://ecommerce-api-dfun.onrender.com/health)
+
+> استضافة مجانية: أول زيارة قد تأخذ حوالي دقيقة حتى يستيقظ السيرفر.
+
 باك إند لمتجر إلكتروني مبني باستخدام **Express.js** و **MongoDB**، ويدعم:
 
 - إدارة المنتجات مع إمكانية إضافة عدة صور للمنتج الواحد.
