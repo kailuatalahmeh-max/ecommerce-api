@@ -12,6 +12,12 @@ const itemSchema = new mongoose.Schema(
     images: {
       type: [imageSubSchema],
       default: [],
+      validate: {
+        validator: function (val) {
+          return val.length <= 6;
+        },
+        message: "لا يمكن إضافة أكثر من 6 صور للمنتج.",
+      },
     },
     itemName: { type: String, required: true },
     itemPrice: { type: Number, required: true, min: 0 },

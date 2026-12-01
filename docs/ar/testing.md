@@ -42,6 +42,8 @@ npm test
 
 - **`storeSettings.test.js`**: `super_admin` يحفظ رقماً فيه مسافات فيُحفظ نظيفاً (`+970599111222`)، ومستند إعدادات واحد فقط؛ `GET` يرجع `null` بدون رقم؛ الرقم الخاطئ أو الفارغ أو الكائن أو كود دولة غير مدعوم ← `400` `INVALID_PHONE` والرقم القديم يبقى؛ `admin` و`moderator` ← `403`، وبدون توكن ← `401`؛ `GET /public` يعمل بدون توكن ويرجع `whatsappNumber` **فقط**
 
+- **`upload.test.js`**: `admin` و`moderator` و`super_admin` يحصلون على توقيع صحيح لـ `folder + timestamp + secret` (يُفحص بـ sha1)، والمجلد `products`، والـ secret **غير** موجود في الرد؛ بدون توكن أو بتوكن مزيّف ← `401`؛ كل قيمة `CLOUDINARY_*` مفقودة ← `500` والسجل يذكر اسمها. الاختبارات تستخدم قيم Cloudinary وهمية
+
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` يقرأ `0`–`10`، والقيمة المفقودة أو الخاطئة تعطي `1`؛ مع `2` (Cloudflare + Render) يكون `req.ip` هو IP الزبون الحقيقي ولا يستطيع `X-Forwarded-For` مزيّف تغييره؛ مع `1` يكون IP تابعاً لـ Cloudflare
 
-جميع الاختبارات (**58**) تنجح.
+جميع الاختبارات (**66**) تنجح.

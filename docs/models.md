@@ -4,7 +4,7 @@
 
 ## 🛍️ Item
 
-Each product can have any number of images. Images are stored as an array of objects, not as one image link.
+Each product can have **up to 6 images** (more → `ValidationError` `400`). Images are stored as an array of objects, not as one image link. A link can be any `https` image, or a Cloudinary link from the upload button.
 
 | Field          | Type             | Notes                                                       |
 | -------------- | ---------------- | ----------------------------------------------------------- |

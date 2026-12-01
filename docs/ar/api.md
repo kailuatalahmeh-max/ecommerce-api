@@ -12,6 +12,7 @@
 | `adminRoutes.js`     | `/api/admins`    | إدارة حسابات الأدمن         |
 | `dashboardRoutes.js` | `/api/dashboard` | الإحصائيات                  |
 | `storeSettingsRoutes.js` | `/api/store-settings` | رقم واتساب المتجر (`super_admin`) |
+| `uploadRoutes.js`    | `/api/upload`    | توقيع رفع Cloudinary (الأدمن) |
 | `itemRoutes.js`      | `/api/items`     | المنتجات                    |
 | `cartRoutes.js`      | `/api/carts`     | السلة                       |
 | `orderRoutes.js`     | `/api/orders`    | الطلبات                     |
@@ -201,6 +202,40 @@ Authorization: Bearer <token>
 - `/public` لا يعرض أي شيء آخر (لا تواريخ ولا اسم الأدمن). الرقم ليس سرياً: الزبائن يرونه أصلاً في رابط واتساب بعد الشراء.
 - حد الطلبات: 100 لـ `GET`، و300 لـ `GET /public`، و20 لـ `PUT`.
 - السكربت [`storeSettingsSeed.js`](scripts.md#-رقم-واتساب-المتجر-storesettingsseedjs) ما زال يعمل (للإعداد الأول، قبل دخول أي `super_admin`).
+
+---
+
+# 📤 رفع الصور (Cloudinary)
+
+| Method | Endpoint                | الصلاحية                               | الوصف |
+| ------ | ----------------------- | -------------------------------------- | ----- |
+| `GET`  | `/api/upload/signature` | `admin`، `moderator`، `super_admin` | توقيع قصير العمر لرفع صورة واحدة مباشرة إلى Cloudinary |
+
+الرد:
+
+```json
+{
+  "success": true,
+  "timestamp": 1764590000,
+  "signature": "<sha1 hex>",
+  "folder": "products",
+  "apiKey": "<CLOUDINARY_API_KEY>",
+  "cloudName": "<CLOUDINARY_CLOUD_NAME>"
+}
+```
+
+كيف يعمل الرفع:
+
+1. الأدمن يختار صورة في فورم إضافة / تعديل المنتج (زر 📤).
+2. الـ Frontend يطلب توقيعاً من هذا المسار (بتوكن الأدمن).
+3. الـ Frontend يرسل الصورة **مباشرة إلى Cloudinary** (`https://api.cloudinary.com/v1_1/<cloudName>/image/upload`) مع `file` و`api_key` و`timestamp` و`signature` و`folder`.
+4. Cloudinary يرجع `secure_url`. الـ Frontend يضعه في حقل الصورة، ويُحفظ المنتج به كـ `imageURL` مثل أي رابط آخر.
+
+- التوقيع يُصنع بـ `cloudinary.utils.api_sign_request({ timestamp, folder }, CLOUDINARY_API_SECRET)`. **الـ secret لا يُرسل أبداً** للمتصفح.
+- Cloudinary يقبل التوقيع لمدة ساعة تقريباً. المجلد ثابت (`products`): المتصفح لا يستطيع اختيار مجلد آخر.
+- قيمة `CLOUDINARY_*` مفقودة ← `500` "خطأ في إعدادات الخادم" (سجل السيرفر يذكر اسم القيمة المفقودة). بدون توكن ← `401`.
+- حد الطلبات: 60.
+- الملف لا يمر عبر هذا السيرفر. الـ Frontend يفحص النوع (JPG، PNG، WEBP) والحجم (5MB كحد أقصى) قبل الرفع.
 
 ---
 

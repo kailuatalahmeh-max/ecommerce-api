@@ -12,6 +12,7 @@ All routes are under `/api`, and all responses from `/api` have `Cache-Control: 
 | `adminRoutes.js`      | `/api/admins`    | Admin account management                 |
 | `dashboardRoutes.js`  | `/api/dashboard` | Analytics                                |
 | `storeSettingsRoutes.js` | `/api/store-settings` | Store WhatsApp number (`super_admin`) |
+| `uploadRoutes.js`     | `/api/upload`    | Cloudinary upload signature (admins)     |
 | `itemRoutes.js`       | `/api/items`     | Products                                 |
 | `cartRoutes.js`       | `/api/carts`     | Cart                                     |
 | `orderRoutes.js`      | `/api/orders`    | Orders                                   |
@@ -201,6 +202,40 @@ Only `super_admin` can see or change them (except `/public`). Used by the fronte
 - `/public` shows nothing else (no dates, no admin name). The number is not secret: customers already see it in the WhatsApp link after buying.
 - Rate limit: 100 for `GET`, 300 for `GET /public`, 20 for `PUT`.
 - The script [`storeSettingsSeed.js`](scripts.md#-store-whatsapp-number-storesettingsseedjs) still works (for the first setup, before any `super_admin` logs in).
+
+---
+
+# 📤 Image Upload (Cloudinary)
+
+| Method | Endpoint                | Role                                   | Description |
+| ------ | ----------------------- | -------------------------------------- | ----------- |
+| `GET`  | `/api/upload/signature` | `admin`, `moderator`, `super_admin` | A short-lived signature to upload one image straight to Cloudinary |
+
+Answer:
+
+```json
+{
+  "success": true,
+  "timestamp": 1764590000,
+  "signature": "<sha1 hex>",
+  "folder": "products",
+  "apiKey": "<CLOUDINARY_API_KEY>",
+  "cloudName": "<CLOUDINARY_CLOUD_NAME>"
+}
+```
+
+How an upload works:
+
+1. The admin picks a photo in the add / edit product form (📤 button).
+2. The frontend asks this route for a signature (with the admin token).
+3. The frontend sends the photo **straight to Cloudinary** (`https://api.cloudinary.com/v1_1/<cloudName>/image/upload`) with `file`, `api_key`, `timestamp`, `signature` and `folder`.
+4. Cloudinary returns `secure_url`. The frontend puts it in the image field, and the product is saved with it as `imageURL`, like any other link.
+
+- The signature is made with `cloudinary.utils.api_sign_request({ timestamp, folder }, CLOUDINARY_API_SECRET)`. **The secret is never sent** to the browser.
+- Cloudinary accepts a signature for about 1 hour. The folder is fixed (`products`): the browser can't choose another one.
+- Missing `CLOUDINARY_*` value → `500` "خطأ في إعدادات الخادم" (the server log names the missing value). No token → `401`.
+- Rate limit: 60.
+- The file does not go through this server. The frontend checks the type (JPG, PNG, WEBP) and the size (5MB max) before uploading.
 
 ---
 

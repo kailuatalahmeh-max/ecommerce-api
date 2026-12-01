@@ -8,7 +8,7 @@
 
 A backend for an online store, built with **Express.js** and **MongoDB**. It supports:
 
-- Product management, with many images per product.
+- Product management, with up to 6 images per product, uploaded to **Cloudinary** (signed upload) or added by link.
 - A shopping cart without login, using a `Guest ID`.
 - Creating and managing orders.
 - Order confirmation on WhatsApp with a one-time code (confirmed by hand for now).
@@ -38,6 +38,7 @@ A backend for an online store, built with **Express.js** and **MongoDB**. It sup
 | **cors**                 | Handling requests from the frontend        |
 | **dotenv**               | Reading environment variables from `.env`  |
 | **crypto**               | Generating random order confirmation codes |
+| **Cloudinary**           | Product image hosting (signed uploads)     |
 | **Jest + Supertest**     | API tests                                  |
 
 ---
@@ -53,7 +54,7 @@ backend/
 ├── backups/              # JSON backups made by seedPhoneShop.js (ignored by git)
 ├── scripts/              # Maintenance, data migration and seed scripts (run by hand)
 ├── src/
-│   ├── config/           # Database connection
+│   ├── config/           # Database connection, Cloudinary setup (cloudinary.js)
 │   ├── controllers/      # Business logic
 │   ├── middlewares/      # Auth, roles, validation, rate limiting, error handling, store WhatsApp check
 │   ├── models/           # Admin, Cart, Item, Order, StoreSettings
@@ -101,6 +102,7 @@ cp .env.example .env
 | `PORT`         | No       | Default `5000`                                            |
 | `MONGO_URI2`   | No       | Only for `scripts/seedPhoneShop.js` and `scripts/updateAdminsLastActivity.js`. The server does not use it |
 | `WHATSAPP_BOT_ENABLED` | No | `true` adds the bot route `GET /api/orders/:id/confirmation`. Leave it empty for now |
+| `CLOUDINARY_CLOUD_NAME`<br>`CLOUDINARY_API_KEY`<br>`CLOUDINARY_API_SECRET` | For image upload | From Cloudinary Console → Settings → API Keys. Without them the server starts, but `GET /api/upload/signature` answers `500`. **Set them on Render too.** The secret stays on the server |
 | `TRUST_PROXY`  | No       | How many proxies are in front of the app. Default `1`. **On Render set `2`** (Cloudflare + load balancer). See [Security](docs/security.md#-real-client-ip-trust_proxy) |
 
 When the server starts (`server.js`), it checks `MONGO_URI`, `JWT_SECRET`, and `FRONTEND_URL`. If one is missing, it prints `Missing environment variables: ...` and stops.

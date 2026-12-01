@@ -42,7 +42,7 @@ router.patch(
   orderController.updateOrderStatus,
 );
 
-// TODO
+// TODO && payToTake
 // حالة تأكيد الطلب (الفرونت يسأل عنها بعد الرجوع من واتساب)
 if (process.env.WHATSAPP_BOT_ENABLED === "true") {
   router.get(

@@ -42,6 +42,8 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`storeSettings.test.js`**: `super_admin` saves a messy number and it is saved clean (`+970599111222`), only one settings document; `GET` gives `null` with no number; a bad, empty, object or unknown country number → `400` `INVALID_PHONE` and the old number stays; `admin` and `moderator` → `403`, no token → `401`; `GET /public` works with no token and returns **only** `whatsappNumber`
 
+- **`upload.test.js`**: `admin`, `moderator` and `super_admin` get a signature that is right for `folder + timestamp + secret` (checked with sha1), with the folder `products`, and the secret is **not** in the answer; no token or a fake token → `401`; each missing `CLOUDINARY_*` value → `500` and the log names it. The tests use fake Cloudinary values
+
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` reads `0`–`10`, and a missing or wrong value gives `1`; with `2` (Cloudflare + Render) `req.ip` is the real client IP and a fake `X-Forwarded-For` can't change it; with `1` it is the Cloudflare IP
 
-All **58 tests** pass.
+All **66 tests** pass.

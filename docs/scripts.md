@@ -61,6 +61,23 @@ node scripts/seedPhoneShop.js --replace            # backup → delete ALL items
 - Old orders keep the item name and price inside them, so they still show correctly. Old carts may point to deleted items until they expire (7 days).
 - Before writing, it checks the same limits as the API (name length, price, quantity, 1–6 images).
 
+### 🧪 Many fake products: `seedFakeItems.js`
+
+Adds many fake products to the database in **`MONGO_URI3`** only, to test the store with a lot of data (scrolling, search, speed). Run it from `backend/`:
+
+```bash
+node scripts/seedFakeItems.js --dry-run     # show only, change nothing
+node scripts/seedFakeItems.js               # add 100 fake products
+node scripts/seedFakeItems.js --count=300   # add 300 (1 to 1000)
+node scripts/seedFakeItems.js --remove      # delete only the fake products
+```
+
+- Every name ends with `(Fake #001)`, so `--remove` deletes only them.
+- The same count always makes the same products, and a product that already exists is not added again.
+- It stops if `MONGO_URI3` is the same as `MONGO_URI` (the server database).
+- Quantities: about 10% `0`, 15% `2`–`4`, the rest `5`–`60`. Images come from `picsum.photos` (random photos, not the real product).
+- It checks the same limits as the API before writing.
+
 ### 💬 Store WhatsApp number: `storeSettingsSeed.js`
 
 Saves the store's WhatsApp number in `StoreSettings` (database in `MONGO_URI`). **Purchases do not work until you run it once.** Run it from `backend/`:

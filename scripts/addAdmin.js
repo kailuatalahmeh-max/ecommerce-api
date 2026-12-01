@@ -25,7 +25,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ROLES = ["admin", "moderator", "super_admin"];
 
 function readInput() {
-  const email = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const email = String(process.env.ADMIN_EMAIL || "")
+    .trim()
+    .toLowerCase();
   const password = String(process.env.ADMIN_PASSWORD || "").trim();
   const fullName = String(process.env.ADMIN_FULL_NAME || "المدير العام").trim();
   const role = String(process.env.ADMIN_ROLE || "super_admin").trim();
@@ -38,7 +40,8 @@ function readInput() {
   else if (password.length < 8 || password.length > 72) {
     errors.push("ADMIN_PASSWORD يجب أن يكون بين 8 و72 حرف");
   }
-  if (fullName.length <= 5) errors.push("ADMIN_FULL_NAME يجب أن يكون أكثر من 5 أحرف");
+  if (fullName.length <= 5)
+    errors.push("ADMIN_FULL_NAME يجب أن يكون أكثر من 5 أحرف");
   if (!ALLOWED_ROLES.includes(role)) {
     errors.push(`ADMIN_ROLE غير صالح (المسموح: ${ALLOWED_ROLES.join(" | ")})`);
   }
@@ -62,7 +65,9 @@ async function run() {
     // Never change an existing account (its password stays the same)
     const existing = await Admin.findOne({ email }).lean();
     if (existing) {
-      console.log(`ℹ️ البريد الإلكتروني مسجل بالفعل: ${email} (${existing.role}). لم يتغير شيء.`);
+      console.log(
+        `ℹ️ البريد الإلكتروني مسجل بالفعل: ${email} (${existing.role}). لم يتغير شيء.`,
+      );
       return;
     }
 

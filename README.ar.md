@@ -8,7 +8,7 @@
 
 باك إند لمتجر إلكتروني مبني باستخدام **Express.js** و **MongoDB**، ويدعم:
 
-- إدارة المنتجات مع إمكانية إضافة عدة صور للمنتج الواحد.
+- إدارة المنتجات مع حتى 6 صور للمنتج الواحد، تُرفع إلى **Cloudinary** (رفع موقَّع) أو تُضاف برابط.
 - سلة مشتريات بدون الحاجة لتسجيل الدخول باستخدام `Guest ID`.
 - إنشاء وإدارة الطلبات.
 - تأكيد الطلب عبر واتساب برمز يُستخدم مرة واحدة (التأكيد يدوي حالياً).
@@ -38,6 +38,7 @@
 | **cors**                 | التعامل مع الطلبات القادمة من الـ Frontend |
 | **dotenv**               | قراءة متغيرات البيئة من ملفات `.env`       |
 | **crypto**               | توليد رموز تأكيد عشوائية للطلبات           |
+| **Cloudinary**           | استضافة صور المنتجات (رفع موقَّع)           |
 | **Jest + Supertest**     | اختبارات الـ API                           |
 
 ---
@@ -53,7 +54,7 @@ backend/
 ├── backups/              # نسخ احتياطية JSON من seedPhoneShop.js (غير موجودة في git)
 ├── scripts/              # سكربتات صيانة وترحيل بيانات وبيانات تجريبية (تُشغَّل يدوياً)
 ├── src/
-│   ├── config/           # الاتصال بقاعدة البيانات
+│   ├── config/           # الاتصال بقاعدة البيانات، إعداد Cloudinary (cloudinary.js)
 │   ├── controllers/      # منطق العمليات
 │   ├── middlewares/      # المصادقة، الصلاحيات، التحقق، Rate Limiting، معالجة الأخطاء، فحص واتساب المتجر
 │   ├── models/           # Admin, Cart, Item, Order, StoreSettings
@@ -101,6 +102,7 @@ cp .env.example .env
 | `PORT`         | لا    | الافتراضي `5000`                                             |
 | `MONGO_URI2`   | لا    | فقط لـ `scripts/seedPhoneShop.js` و`scripts/updateAdminsLastActivity.js`. السيرفر لا يستخدمه |
 | `WHATSAPP_BOT_ENABLED` | لا | القيمة `true` تضيف مسار البوت `GET /api/orders/:id/confirmation`. اتركه فارغاً حالياً |
+| `CLOUDINARY_CLOUD_NAME`<br>`CLOUDINARY_API_KEY`<br>`CLOUDINARY_API_SECRET` | لرفع الصور | من Cloudinary Console ← Settings ← API Keys. بدونها يعمل السيرفر، لكن `GET /api/upload/signature` يرجع `500`. **ضعها على Render أيضاً.** الـ secret يبقى في السيرفر فقط |
 | `TRUST_PROXY`  | لا    | عدد الـ proxies أمام التطبيق. الافتراضي `1`. **على Render ضع `2`** (Cloudflare + الـ load balancer). راجع [الحماية](docs/ar/security.md#-عنوان-ip-الحقيقي-للزبون-trust_proxy) |
 
 عند تشغيل السيرفر (`server.js`) يتم التحقق من `MONGO_URI` و`JWT_SECRET` و`FRONTEND_URL`. إذا كان أحدها مفقوداً، يطبع `Missing environment variables: ...` ويتوقف.

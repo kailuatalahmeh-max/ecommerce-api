@@ -11,6 +11,7 @@ const dashboardRoutes = require("./src/routes/dashboardRoutes");
 const itemRoutes = require("./src/routes/itemRoutes");
 const cartRoutes = require("./src/routes/cartRoutes");
 const orderRoutes = require("./src/routes/orderRoutes");
+const uploadRoutes = require("./src/routes/uploadRoutes.js");
 const storeSettingsRoutes = require("./src/routes/storeSettingsRoutes");
 
 const app = express();
@@ -69,7 +70,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/carts", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/store-settings", storeSettingsRoutes);
-
+app.use("/api/upload", uploadRoutes);
 app.get("/health", createLimiter(1000), (req, res) => {
   return res.status(200).json({ status: "ok" });
 });

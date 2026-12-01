@@ -1,6 +1,9 @@
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+
 const COUNTRY_CODES = [
   { value: "+970", label: "Palestine" },
   { value: "+972", label: "Israel" },
@@ -43,4 +46,6 @@ module.exports = {
   COUNTRY_CODES,
   ITEM_LIMITS,
   REGIONS,
+  ALLOWED_TYPES,
+  MAX_SIZE,
 };
