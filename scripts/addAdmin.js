@@ -28,9 +28,9 @@ function readInput() {
   const email = String(process.env.ADMIN_EMAIL || "")
     .trim()
     .toLowerCase();
-  const password = String(process.env.ADMIN_PASSWORD || "").trim();
+  const password = String(process.env.ADMIN_PASSWORD || "");
   const fullName = String(process.env.ADMIN_FULL_NAME || "المدير العام").trim();
-  const role = String(process.env.ADMIN_ROLE || "super_admin").trim();
+  const role = String(process.env.ADMIN_ROLE || "super_admin");
 
   const errors = [];
   if (!process.env.MONGO_URI) errors.push("MONGO_URI غير موجود في .env");

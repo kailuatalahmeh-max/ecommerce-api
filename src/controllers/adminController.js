@@ -9,7 +9,7 @@ exports.createAdmin = async (req, res, next) => {
   try {
     const fullName = String(req.body.fullName || "").trim();
     const email = String(req.body.email || "").trim();
-    const password = String(req.body.password || "").trim();
+    const password = String(req.body.password || "");
     const role = String(req.body.role || "").trim();
 
     const allowedRoles = ["admin", "moderator", "super_admin"];
@@ -88,7 +88,7 @@ exports.loginAdmin = async (req, res, next) => {
 
   try {
     const rawEmail = String(req.body.email || "").trim();
-    const password = String(req.body.password || "").trim();
+    const password = String(req.body.password || "");
 
     if (!rawEmail || !password) {
       return res.status(400).json({
