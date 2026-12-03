@@ -38,6 +38,7 @@ A backend for an online store, built with **Express.js** and **MongoDB**. It sup
 | **bcrypt**               | Password hashing                           |
 | **express-rate-limit**   | Protecting endpoints from abuse            |
 | **cors**                 | Handling requests from the frontend        |
+| **helmet**               | Security headers                           |
 | **dotenv**               | Reading environment variables from `.env`  |
 | **crypto**               | Generating random order confirmation codes |
 | **Cloudinary**           | Product image hosting (signed uploads)     |
@@ -152,7 +153,7 @@ Response:
 | [📚 API](docs/api.md) | Route files, roles, all endpoints, store settings, analytics |
 | [💬 Orders](docs/orders.md) | WhatsApp confirm code, tracking, cancel, expired orders, stock |
 | [🗄️ Models](docs/models.md) | Item, Admin, Cart, Order, StoreSettings |
-| [🛡️ Security](docs/security.md) | Rate limits, CORS, validation, error format, stock conflicts, logging |
+| [🛡️ Security](docs/security.md) | Rate limits, security headers (helmet), CORS, validation, error format, stock conflicts, logging |
 | [🧹 Scripts](docs/scripts.md) | First admin, demo data, store WhatsApp number, maintenance |
 | [🧪 Testing](docs/testing.md) | In-memory test database and what the tests cover |
 | [🩺 Troubleshooting](docs/troubleshooting.md) | Common MongoDB connection errors |

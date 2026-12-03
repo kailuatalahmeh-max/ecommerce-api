@@ -37,7 +37,7 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`auth.test.js`**: Admin routes return `401` with no token, a fake token, or a valid token for an admin that does not exist
 
-- **`health.test.js`**: `GET /health` returns `200`
+- **`health.test.js`**: `GET /health` returns `200`, with the helmet security headers (and no `X-Powered-By`)
 
 - **`cart.test.js`**: Adding the same item twice adds up the quantity in **one** cart row (2 + 3 = 5), and adding to the cart does not take stock
 
@@ -47,4 +47,4 @@ Tests use **[mongodb-memory-server](https://github.com/typegoose/mongodb-memory-
 
 - **`unit/trustProxy.test.js`**: `TRUST_PROXY` reads `0`–`10`, and a missing or wrong value gives `1`; with `2` (Cloudflare + Render) `req.ip` is the real client IP and a fake `X-Forwarded-For` can't change it; with `1` it is the Cloudflare IP
 
-All **70 tests** pass.
+All **71 tests** pass.

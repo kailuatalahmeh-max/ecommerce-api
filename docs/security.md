@@ -26,6 +26,17 @@ On Render a request goes: **client → Cloudflare → Render's load balancer →
 - Local work needs no change (no proxy, so the value does not matter).
 - **How to check on the live server:** send several requests to `/health` and read the `x-ratelimit-remaining` header. It must go down **1 by 1**. A request with a fake `X-Forwarded-For: 1.2.3.4` header must **not** reset it.
 
+### 🪖 Security Headers (helmet)
+
+`app.use(helmet())` in `myApp.js` adds safe HTTP headers to every answer, for example:
+
+- `X-Content-Type-Options: nosniff`: the browser does not guess the file type.
+- `X-Frame-Options: SAMEORIGIN`: other sites can't show the API in a frame.
+- `Strict-Transport-Security`: the browser uses only `https`.
+- No `X-Powered-By: Express`: the server does not say what it runs.
+
+The default settings are enough, because the API sends only JSON. The test is in `health.test.js`.
+
 ### 🌍 CORS
 
 CORS allows only one origin: the value of `FRONTEND_URL`.

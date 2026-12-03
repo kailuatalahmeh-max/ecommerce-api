@@ -26,6 +26,17 @@
 - التطوير المحلي لا يحتاج تغييراً (لا يوجد proxy، فالقيمة لا تهم).
 - **كيف تتحقق على السيرفر المباشر:** أرسل عدة طلبات إلى `/health` واقرأ هيدر `x-ratelimit-remaining`. يجب أن ينقص **1 كل مرة**. والطلب مع هيدر مزيّف `X-Forwarded-For: 1.2.3.4` يجب **ألا** يرجعه من البداية.
 
+### 🪖 ترويسات الحماية (helmet)
+
+`app.use(helmet())` في `myApp.js` يضيف ترويسات HTTP آمنة لكل رد، مثلاً:
+
+- `X-Content-Type-Options: nosniff`: المتصفح لا يخمّن نوع الملف.
+- `X-Frame-Options: SAMEORIGIN`: المواقع الأخرى لا تستطيع عرض الـ API داخل frame.
+- `Strict-Transport-Security`: المتصفح يستخدم `https` فقط.
+- بدون `X-Powered-By: Express`: السيرفر لا يقول ماذا يستخدم.
+
+الإعدادات الافتراضية كافية، لأن الـ API يرسل JSON فقط. الاختبار موجود في `health.test.js`.
+
 ### 🌍 CORS
 
 إعداد CORS يسمح بـ origin واحد فقط: قيمة `FRONTEND_URL`.

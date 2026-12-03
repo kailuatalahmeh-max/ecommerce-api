@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const { createLimiter } = require("./src/middlewares/rateLimiter");
 const errorHandler = require("./src/middlewares/errorMiddleware");
 const { parseTrustProxy } = require("./src/utils/trustProxy");
@@ -19,6 +20,8 @@ const app = express();
 // Number of proxies in front of the app (Render: 2 = Cloudflare + load balancer).
 // Gives the real client IP in req.ip, for the rate limits and the request log.
 app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY));
+// Security headers (nosniff, frame protection, HSTS, hides X-Powered-By...)
+app.use(helmet());
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
