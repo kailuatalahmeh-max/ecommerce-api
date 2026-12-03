@@ -1,5 +1,7 @@
 # 🛒 E-Commerce Store — Backend API
 
+[![Tests](https://github.com/kailuatalahmeh-max/ecommerce-api/actions/workflows/tests.yml/badge.svg)](https://github.com/kailuatalahmeh-max/ecommerce-api/actions/workflows/tests.yml)
+
 **English** | [العربية](README.ar.md)
 
 🔗 **Live demo:** [ecommerce-frontend-chi-flax.vercel.app](https://ecommerce-frontend-chi-flax.vercel.app) · **API:** [ecommerce-api-dfun.onrender.com/health](https://ecommerce-api-dfun.onrender.com/health)
