@@ -6,7 +6,7 @@ The project has these protections:
 
 ### 🚦 Rate Limiting
 
-Each endpoint has a maximum number of requests per **15 minutes** (per IP). The limit depends on how sensitive the endpoint is (for example: 5 for creating an admin, 10 for login and enabling/disabling admins, 20 for tracking one order, 60 for tracking many, 20 for cancelling). Too many requests → `429`.
+Each endpoint has a maximum number of requests per **15 minutes** (per IP). The limit depends on how sensitive the endpoint is (for example: 5 for creating an admin, 10 for login and enabling/disabling admins, 20 for tracking one order, 60 for tracking many, 20 for cancelling, 20 for buying (direct or cart)). Too many requests → `429`. The limits are off in tests (`NODE_ENV=test`).
 
 The goal is to reduce API abuse.
 

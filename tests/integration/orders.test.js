@@ -437,8 +437,10 @@ describe("Admin changes the order status (stock)", () => {
     expect(saved.status).toBe("Cancelled");
     expect(saved.cancelledBy).toBe("admin");
 
-    // Cancelled → Cancelled again: nothing changes
-    expect((await setStatus("Cancelled")).status).toBe(200);
+    // Cancelled → Cancelled again: refused, and the stock is not returned twice
+    const again = await setStatus("Cancelled");
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe("INVALID_TRANSITION");
     expect(await stock()).toBe(10);
   });
 
@@ -470,9 +472,43 @@ describe("Admin changes the order status (stock)", () => {
 
   it("changes between other statuses do not touch the stock", async () => {
     const { setStatus, stock } = await setup();
-    await setStatus("Accepted");
-    await setStatus("Delivered");
+    expect((await setStatus("Accepted")).status).toBe(200);
+    expect((await setStatus("Delivered")).status).toBe(200);
+    // a wrong "Delivered" click can be fixed: Delivered → Accepted
+    expect((await setStatus("Accepted")).status).toBe(200);
+    expect((await setStatus("Delivered")).status).toBe(200);
     expect(await stock()).toBe(7);
+  });
+
+  it("refuses status changes that are not allowed (409), and changes nothing", async () => {
+    const { orderId, setStatus, stock } = await setup();
+    const expectRefused = async (status) => {
+      const res = await setStatus(status);
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe("INVALID_TRANSITION");
+    };
+
+    // Pending → Delivered (must be Accepted first), Pending → Pending
+    await expectRefused("Delivered");
+    await expectRefused("Pending");
+    expect((await Order.findById(orderId)).status).toBe("Pending");
+
+    // Accepted → Pending
+    await setStatus("Accepted");
+    await expectRefused("Pending");
+
+    // Delivered → Pending / Cancelled (only Accepted is allowed)
+    await setStatus("Delivered");
+    await expectRefused("Pending");
+    await expectRefused("Cancelled");
+    expect((await Order.findById(orderId)).status).toBe("Delivered");
+    expect(await stock()).toBe(7);
+
+    // Cancelled → Delivered
+    await setStatus("Accepted");
+    await setStatus("Cancelled"); // stock back to 10
+    await expectRefused("Delivered");
+    expect(await stock()).toBe(10);
   });
 
   it("an order the admin cancelled can't be cancelled by the customer again", async () => {
@@ -484,6 +520,73 @@ describe("Admin changes the order status (stock)", () => {
       .send({ code: confirmCode, phoneNumber: PHONE });
     expect(res.status).toBe(409);
     expect(await stock()).toBe(10);
+  });
+});
+
+describe("Max 3 orders waiting for confirmation per phone", () => {
+  const PHONE = "+970599123456";
+
+  const buyDirect = (itemId, phoneNumber = "0599123456") =>
+    request(app)
+      .post(URL)
+      .send({
+        ...createTestOrder(itemId, { quantity: 1 }),
+        purchaseDetails: { ...createTestOrder().purchaseDetails, phoneNumber },
+      });
+
+  it("the 4th order is refused (429) and takes no stock; another phone can still buy", async () => {
+    const { testItem } = await addTestItem(); // stock 10
+    for (let i = 0; i < 3; i++) {
+      expect((await buyDirect(testItem._id)).status).toBe(201);
+    }
+
+    const res = await buyDirect(testItem._id);
+    expect(res.status).toBe(429);
+    expect(res.body.success).toBe(false);
+    expect(res.body.code).toBe("TOO_MANY_PENDING_ORDERS");
+    expect((await Item.findById(testItem._id)).itemQuantity).toBe(7);
+    expect(await Order.countDocuments({ phoneNumber: PHONE })).toBe(3);
+
+    // the limit is per phone
+    expect((await buyDirect(testItem._id, "0599777888")).status).toBe(201);
+  });
+
+  it("the cart checkout has the same limit", async () => {
+    const { testItem } = await addTestItem();
+    for (let i = 0; i < 3; i++) {
+      expect((await buyDirect(testItem._id)).status).toBe(201);
+    }
+
+    const Cart = require("../../src/models/Cart");
+    const guestId = require("crypto").randomUUID();
+    await Cart.create({ guestId, items: [{ itemId: testItem._id, quantity: 1 }] });
+
+    const res = await request(app)
+      .post(`/api/carts/${guestId}/checkout`)
+      .send({ purchaseDetails: createTestOrder().purchaseDetails });
+    expect(res.status).toBe(429);
+    expect(res.body.code).toBe("TOO_MANY_PENDING_ORDERS");
+    // the cart is kept, and no stock was taken
+    expect((await Cart.findOne({ guestId })).items).toHaveLength(1);
+    expect((await Item.findById(testItem._id)).itemQuantity).toBe(7);
+  });
+
+  it("confirmed, expired and cancelled orders do not count", async () => {
+    const { testItem } = await addTestItem();
+    const ids = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await buyDirect(testItem._id);
+      expect(res.status).toBe(201);
+      ids.push(res.body.data.orderId);
+    }
+
+    await Order.findByIdAndUpdate(ids[0], { "confirmation.status": "confirmed" });
+    await Order.findByIdAndUpdate(ids[1], {
+      "confirmation.expiresAt": new Date(Date.now() - 60 * 1000),
+    });
+    await Order.findByIdAndUpdate(ids[2], { status: "Cancelled" });
+
+    expect((await buyDirect(testItem._id)).status).toBe(201);
   });
 });
 

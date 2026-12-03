@@ -135,6 +135,15 @@ Delivered
 Cancelled
 ```
 
+The admin can move an order only like this (`PATCH /api/orders/:orderId`). Anything else → `409` `INVALID_TRANSITION`, and nothing changes:
+
+| From        | Can go to                 |
+| ----------- | ------------------------- |
+| `Pending`   | `Accepted`, `Cancelled`   |
+| `Accepted`  | `Delivered`, `Cancelled`  |
+| `Delivered` | `Accepted` (to fix a wrong click) |
+| `Cancelled` | `Pending`, `Accepted` (the stock is taken again) |
+
 ### Direct purchase responses
 
 | Case                                                          | Code  |
@@ -143,6 +152,7 @@ Cancelled
 | Invalid data (ID or quantity)                                 | `400` |
 | Quantity is bigger than stock                                 | `400` |
 | Product not found or deleted                                  | `404` |
+| This phone already has 3 orders waiting for WhatsApp confirm (`TOO_MANY_PENDING_ORDERS`, cart checkout too) | `429` |
 | The store has no WhatsApp number                              | `503` |
 
 ---

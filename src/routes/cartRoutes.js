@@ -5,10 +5,11 @@ const orderController = require("../controllers/orderController");
 const {
   validatePurchaseDetails,
 } = require("../middlewares/validationMiddleware");
-const { addLimiter, createLimiter } = require("../middlewares/rateLimiter");
+const { createLimiter } = require("../middlewares/rateLimiter");
 const { validateGuestId } = require("../middlewares/validateGuestId");
 const { validateObjectId } = require("../middlewares/validateObjectId");
 const { requireStoreWhatsApp } = require("../middlewares/requireStoreWhatsApp");
+const { limitPendingOrders } = require("../middlewares/limitPendingOrders");
 
 // Mounted at /api/carts
 
@@ -60,9 +61,10 @@ router.patch(
 // Buy everything in the cart (creates an order)
 router.post(
   "/:guestId/checkout",
-  addLimiter,
+  createLimiter(20),
   validateGuestId,
   validatePurchaseDetails,
+  limitPendingOrders,
   requireStoreWhatsApp,
   orderController.cartPurchase,
 );

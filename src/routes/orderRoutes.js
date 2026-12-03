@@ -9,6 +9,7 @@ const { createLimiter } = require("../middlewares/rateLimiter");
 const { requireRole } = require("../middlewares/requireRole");
 const { validateObjectId } = require("../middlewares/validateObjectId");
 const { requireStoreWhatsApp } = require("../middlewares/requireStoreWhatsApp");
+const { limitPendingOrders } = require("../middlewares/limitPendingOrders");
 const {
   validateTrackOrder,
   validateTrackMany,
@@ -19,15 +20,16 @@ const {
 // Direct purchase of one item (without the cart)
 router.post(
   "/",
-  createLimiter(300),
+  createLimiter(20),
   validatePurchaseDetails,
+  limitPendingOrders,
   requireStoreWhatsApp,
   orderController.directPurchase,
 );
 
 router.get(
   "/",
-  createLimiter(300),
+  createLimiter(100),
   verifyToken,
   requireRole("moderator", "super_admin"),
   orderController.getAllOrdersForAdmin,

@@ -247,6 +247,21 @@ exports.updateOrderStatus = async (req, res, next) => {
         message: "الطلب غير موجود!",
       });
     }
+    // Define valid status transitions
+    const TRANSITIONS = {
+      Pending: ["Accepted", "Cancelled"],
+      Accepted: ["Delivered", "Cancelled"],
+      Delivered: ["Accepted"],
+      Cancelled: ["Pending", "Accepted"], // Allow reopening a cancelled order
+    };
+
+    if (!(TRANSITIONS[order.status] || []).includes(status)) {
+      return res.status(409).json({
+        success: false,
+        code: "INVALID_TRANSITION",
+        message: "لا يمكن نقل الطلب إلى هذه الحالة",
+      });
+    }
 
     const wasCancelled = order.status === "Cancelled";
     const willCancel = status === "Cancelled";

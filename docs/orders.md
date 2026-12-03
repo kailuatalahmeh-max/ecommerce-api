@@ -4,7 +4,7 @@
 
 Every new order must be confirmed by the customer on WhatsApp. This shows that the customer really owns the phone number.
 
-1. The customer buys (direct or cart). The order is saved with `confirmation.status: "pending"` and a 6-character code.
+1. The customer buys (direct or cart). The order is saved with `confirmation.status: "pending"` and a 6-character code. One phone can have at most **3** orders waiting for confirm (not expired yet); the 4th is refused with `429` `TOO_MANY_PENDING_ORDERS` (`src/middlewares/limitPendingOrders.js`).
 2. Both purchase endpoints return:
 
 ```json
@@ -111,10 +111,10 @@ Used by the **Cancel order** button in "My orders".
 | No order with this code + phone           | `404` | —                      |
 | Accepted, Delivered or already Cancelled  | `409` | `NOT_CANCELLABLE`      |
 
-> **Admin status change** (`PATCH /api/orders/:orderId`) moves the stock too:
+> **Admin status change** (`PATCH /api/orders/:orderId`) allows only some moves (see the table in [api.md](api.md#order-statuses); else `409` `INVALID_TRANSITION`), and it moves the stock too:
 > - Into `Cancelled`: the stock comes back, and the order saves `cancelledBy: "admin"`.
 > - Out of `Cancelled` (opened again): the stock is taken again, and `cancelledAt` / `cancelledBy` are removed. If one item has not enough stock (or was deleted), nothing changes and the answer is `400` `NOT_ENOUGH_STOCK`.
-> - Between other statuses (`Pending` / `Accepted` / `Delivered`): the stock does not change.
+> - Between other statuses (for example `Accepted` → `Delivered`, or `Delivered` → `Accepted`): the stock does not change.
 > - The update works only if the status did not change in the meantime, so two clicks move the stock only once. Otherwise: `409` `STATUS_CHANGED`.
 
 ### ⏳ Expired orders (stock comes back)
